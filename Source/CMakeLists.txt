@@ -22,6 +22,7 @@ add_library(son_ui STATIC
 target_link_libraries(son_ui PUBLIC son_core PRIVATE son_assets son_warnings)
 
 juce_add_gui_app(Son PRODUCT_NAME "Son" COMPANY_NAME "Son" BUNDLE_ID "org.son.daw"
+    ICON_BIG ${CMAKE_SOURCE_DIR}/Resources/Icon/Son.png ICON_SMALL ${CMAKE_SOURCE_DIR}/Resources/Icon/SonSmall.png
     MICROPHONE_PERMISSION_ENABLED TRUE MICROPHONE_PERMISSION_TEXT "Son records from the microphone or audio interface when you arm a track.")
 target_sources(Son PRIVATE Application/Main.cpp)
 target_link_libraries(Son PRIVATE son_ui son_warnings)

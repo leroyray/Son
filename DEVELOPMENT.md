@@ -13,6 +13,8 @@ The first build compiles JUCE and takes several minutes. Later builds take secon
 
 | Task | Command |
 |---|---|
+| Installer and zip | `scripts\package.bat` builds Son and puts both into `dist\`. Needs Inno Setup 6. |
+| Draw the icon again | `python scripts\make_icon.py`, then build |
 | All tests | `ctest --test-dir build-Release -j3 --output-on-failure` |
 | Audio load and playlist benchmarks | `build-Release\Tests\son_tests.exe "[bench]"` |
 | AddressSanitizer | `scripts\build.bat Asan son_tests`, then `ctest --test-dir build-Asan -j2` from a VS x64 command prompt (it supplies the ASan DLL) |
@@ -35,7 +37,7 @@ Milestones follow the project brief.
 | 4 | Mixer: tracks, routing, sends, sidechain, ten slots per track, 15 effects, effect chains, delay compensation | Done, except the items listed below |
 | 5 | VST3 hosting: out-of-process scan, instruments, effects, editors, state, sidechain | Done, except the items listed below |
 | 6 | Automation, audio recording and editing, stretch, more instruments | Audio recording, clip editing, time-stretching, pitch-shifting and automation done, except the items listed below. More instruments are not started. |
-| 7 | Autosave and recovery, full export, layouts, installers | Autosave and recovery done. The rest is not started. |
+| 7 | Autosave and recovery, full export, layouts, installers | Autosave, recovery and the Windows installer done. The rest is not started. |
 
 Milestone 3 items still to do: MIDI clips separate from patterns, instrument and group tracks, folders, track locking, joining pattern clips, a time ruler next to the bar ruler.
 
@@ -47,7 +49,7 @@ Milestone 5 items still to do: AU on macOS, extra plugin outputs on their own mi
 
 Milestone 6 items still to do: tempo automation, recording knob movements as automation, choosing several points at once, curves with two handles (a line has one bend), a waveform editor that writes changes into the file (cut, paste, silence, save as new sample), streaming long files from disk, more instruments.
 
-Milestone 7 items still to do: full export, several named layouts, project templates, a project archive, installers.
+Milestone 7 items still to do: full export, several named layouts, project templates, a project archive, an installer for macOS, signing.
 
 Nothing unfinished is shown in the UI.
 
@@ -242,6 +244,8 @@ Son always starts with only the playlist open (and the browser, if it was left o
 78. **`soundsOf (channel)` lists every sound file that a channel names.** Saving, loading, recovery and moved files go through it, so a new kind of sound only has to be added there.
 79. **A plugin preset is the plugin's whole state with its id.** `pluginPresets` refuses the settings of another plugin, because a plugin may do anything with data it does not know. Loading one is an ordinary edit of the project's snapshot (see 20), so undo needs nothing special. The preset's name is saved with the plugin in the project; older builds ignore it, so the file format stays the same.
 80. **An effect preset is the effect as project files describe it,** without its id, bypass, sidechain or plugin. So a setting that is added later is saved by itself, and older presets get its default. `effectPresetFiles::menu` serves the equalizer and all other effects.
+81. **The icon is a koi of the pond.** `scripts/make_icon.py` repeats the shapes, marks, characters and colours of `Pond.cpp`, so a change there has to be made in both. Sizes up to 48 pixels use `SonSmall.png`, where the koi is smooth, because characters cannot be read there.
+82. **The installer works for one user, without an administrator.** The C++ runtime is linked into the programs, so nothing else has to be installed. Removing Son leaves the user's sessions, presets and settings. The installer is not signed, so Windows can warn about it.
 
 ### Planned types
 
