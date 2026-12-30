@@ -135,6 +135,8 @@ public:
     [[nodiscard]] std::shared_ptr<const SynthTables> synthTables (Id id) const { return builder.synthTables (id); }
     const juce::File presetsFolder;                 // the user's own synth sounds
 
+    const juce::File effectPresetsFolder;           // and those for built-in effects
+
     // Files
     void newProject();
     /** Opens a session where it was left, or a project. */

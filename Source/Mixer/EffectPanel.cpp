@@ -1,4 +1,5 @@
 #include "EffectPanel.h"
+#include "EffectPresets.h"
 #include "Effects.h"
 #include "EqualizerPanel.h"
 #include "MixerOps.h"
@@ -546,7 +547,7 @@ juce::Colour EffectPanel::colourOf (EffectType type)
 
 EffectPanel::EffectPanel (Session& s)
     : Panel ("Effect", Icon::mixer), session (s),
-      presets ("PRESETS", "Choose a starting point", [this] { showPresets(); }),
+      presets ("PRESETS", "Choose or save a preset", [this] { showPresets(); }),
       reset ("RESET", "Put every setting back", [this] { change ("Reset effect", [] (EffectSlot& x) { x.values = defaultValues (x.type); x.mix = effectInfo (x.type).mix; }); }),
       bypass ("BYPASS", "Bypass the effect", [this] { change ("Bypass effect", [] (EffectSlot& x) { x.bypass = ! x.bypass; }); })
 {
@@ -754,24 +755,8 @@ void EffectPanel::paint (juce::Graphics& g)
 
 void EffectPanel::showPresets()
 {
-    const auto* s = effect();
-    if (s == nullptr) return;
-    juce::PopupMenu m;
-    const auto choose = [safe = juce::Component::SafePointer<EffectPanel> (this)] (const EffectPreset* preset)
-    {
-        return [safe, preset]
-        {
-            if (safe == nullptr) return;
-            safe->change ("Effect preset", [preset] (EffectSlot& x)
-            {
-                x.values = defaultValues (x.type);
-                x.mix = preset != nullptr && preset->mix >= 0 ? preset->mix : effectInfo (x.type).mix;
-                if (preset != nullptr) for (auto& v : preset->values) x.values[static_cast<std::size_t> (v.index)] = v.value;
-            });
-        };
-    };
-    m.addItem ("Default", choose (nullptr));
-    for (auto& p : effectPresets (s->type)) m.addItem (p.name, choose (&p));
+    if (effect() == nullptr) return;
+    auto m = effectPresetFiles::menu (session, trackId, slotId, presets);
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (presets));
 }
 

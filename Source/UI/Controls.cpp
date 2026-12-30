@@ -259,6 +259,15 @@ void askForText (const juce::String& title, const juce::String& initial, std::fu
     }), true);
 }
 
+void askForPresetName (const juce::String& initial, std::function<bool (const juce::String&)> exists, std::function<void (const juce::String&)> save)
+{
+    askForText ("Save the preset as", initial, [exists = std::move (exists), save = std::move (save)] (const juce::String& name)
+    {
+        if (! exists (name)) { save (name); return; }
+        juce::AlertWindow::showAsync (juce::MessageBoxOptions().withTitle ("Replace the preset \"" + name + "\"?").withMessage ("It has been saved before.").withButton ("Replace").withButton ("Cancel"), [save, name] (int button) { if (button == 1) save (name); });
+    });
+}
+
 juce::PopupMenu colourMenu (int current, std::function<void (int)> choose)
 {
     juce::PopupMenu m;

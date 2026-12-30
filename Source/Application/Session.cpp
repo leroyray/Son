@@ -15,7 +15,7 @@ PluginCatalog::Options Session::catalogOptions (const Options& o)
              o.pluginFolders ? *o.pluginFolders : format.getDefaultLocationsToSearch(), o.pluginTimeoutMs };
 }
 
-Session::Session (const Options& options) : presetsFolder (options.settingsFile.getSiblingFile ("Synth presets")), sessionsFolder (options.settingsFile.getSiblingFile ("Sessions")), recovery (options.settingsFile.getSiblingFile ("Recovery")), catalog (catalogOptions (options)), pluginPresetsFolder (options.settingsFile.getSiblingFile ("Plugin presets")), recoveryIntervalMs (options.recoveryIntervalMs), useDevices (options.openDevices),
+Session::Session (const Options& options) : presetsFolder (options.settingsFile.getSiblingFile ("Synth presets")), effectPresetsFolder (options.settingsFile.getSiblingFile ("Effect presets")), sessionsFolder (options.settingsFile.getSiblingFile ("Sessions")), recovery (options.settingsFile.getSiblingFile ("Recovery")), catalog (catalogOptions (options)), pluginPresetsFolder (options.settingsFile.getSiblingFile ("Plugin presets")), recoveryIntervalMs (options.recoveryIntervalMs), useDevices (options.openDevices),
       recordingsFolder (options.recordings != juce::File() ? options.recordings : juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Son Recordings"))
 {
     juce::PropertiesFile::Options o;

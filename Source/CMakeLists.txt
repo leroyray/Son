@@ -15,7 +15,7 @@ juce_add_binary_data(son_assets HEADER_NAME SonAssets.h NAMESPACE SonAssets
     SOURCES ${CMAKE_SOURCE_DIR}/Resources/Fonts/JetBrainsMono-Regular.ttf)
 
 add_library(son_ui STATIC
-    Application/Session.cpp Automation/CurveEditor.cpp Mixer/EffectPanel.cpp Mixer/EqualizerPanel.cpp Mixer/MixerPanel.cpp PianoRoll/PianoRollPanel.cpp Playlist/PlaylistPanel.cpp
+    Application/Session.cpp Automation/CurveEditor.cpp Mixer/EffectPanel.cpp Mixer/EffectPresets.cpp Mixer/EqualizerPanel.cpp Mixer/MixerPanel.cpp PianoRoll/PianoRollPanel.cpp Playlist/PlaylistPanel.cpp
     Plugins/PluginBrowser.cpp Plugins/PluginWindows.cpp
     UI/Bars.cpp UI/BrowserPanel.cpp UI/Controls.cpp UI/Icons.cpp UI/InstrumentPanel.cpp UI/Light.cpp UI/MainComponent.cpp UI/Panel.cpp UI/Pond.cpp UI/RackPanel.cpp UI/RecoveryList.cpp UI/SessionList.cpp UI/SidePanels.cpp UI/SynthDisplays.cpp UI/SynthView.cpp UI/Theme.cpp UI/WaveEditor.cpp
     Utilities/Platform.cpp)

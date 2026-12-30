@@ -492,6 +492,33 @@ juce::Result loadChain (const juce::File& file, std::array<EffectSlot, kEffectSl
     return juce::Result::ok();
 }
 
+juce::Result saveEffect (const EffectSlot& slot, const juce::File& file)
+{
+    Writer w;
+    w.object->setProperty ("format", "son-effect");
+    w.object->setProperty ("schemaVersion", schemaVersion);
+    EffectSlot copy;                                               // without what belongs to its place in the project
+    copy.type = slot.type;
+    copy.mix = slot.mix;
+    copy.values = slot.values;
+    w.child ("effect", copy);
+    return replaceFile (file, juce::JSON::toString (var (w.object.get())));
+}
+
+juce::Result loadEffect (const juce::File& file, EffectSlot& result)
+{
+    var root;
+    if (juce::JSON::parse (file.loadFileAsString(), root).failed() || root["format"].toString() != "son-effect" || ! root["effect"].isObject()) return juce::Result::fail ("This is not a Son effect preset.");
+    if (static_cast<int> (root["schemaVersion"]) > schemaVersion) return juce::Result::fail ("This preset was made with a newer version of Son.");
+    Reader reader { root };
+    EffectSlot slot;
+    reader.child ("effect", slot);
+    if (slot.type != result.type) return juce::Result::fail (juce::String ("This preset is not for the effect ") + effectInfo (result.type).name + ".");
+    result.mix = slot.mix;
+    result.values = slot.values;
+    return juce::Result::ok();
+}
+
 juce::Result saveSynth (const SynthParams& synth, const juce::File& file)
 {
     Writer w;

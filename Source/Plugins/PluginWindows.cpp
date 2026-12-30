@@ -76,17 +76,16 @@ private:
     }
     void askForName()
     {
-        askForText ("Save the preset as", current(), [safe = juce::Component::SafePointer<PresetFrame> (this)] (const juce::String& text)
+        const juce::Component::SafePointer<PresetFrame> safe (this);
+        askForPresetName (current(), [safe] (const juce::String& text)
+        {
+            const auto* ref = safe != nullptr ? safe->session.pluginRef (safe->owner) : nullptr;
+            return ref != nullptr && pluginPresets::fileFor (safe->session.pluginPresetsFolder, *ref, text).existsAsFile();
+        },
+        [safe] (const juce::String& text)
         {
             if (safe == nullptr) return;
-            const auto save = [safe, text]
-            {
-                if (safe == nullptr) return;
-                if (const auto r = safe->session.savePluginPreset (safe->owner, text); r.failed()) safe->session.setStatus (r.getErrorMessage());
-            };
-            const auto* ref = safe->session.pluginRef (safe->owner);
-            if (ref == nullptr || ! pluginPresets::fileFor (safe->session.pluginPresetsFolder, *ref, text).existsAsFile()) { save(); return; }
-            juce::AlertWindow::showAsync (juce::MessageBoxOptions().withTitle ("Replace the preset \"" + text + "\"?").withMessage ("It has been saved before.").withButton ("Replace").withButton ("Cancel"), [save] (int button) { if (button == 1) save(); });
+            if (const auto r = safe->session.savePluginPreset (safe->owner, text); r.failed()) safe->session.setStatus (r.getErrorMessage());
         });
     }
 

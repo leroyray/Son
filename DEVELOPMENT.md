@@ -41,7 +41,7 @@ Milestone 3 items still to do: MIDI clips separate from patterns, instrument and
 
 Milestone 2 items still to do: paint and zoom tools, pan/pitch-bend/mod/CC lanes, chord and arpeggiator tools, pattern chaining, `.mid` import and export, MIDI learn, MIDI output and clock, choice of step resolution, MIDI-channel filtering.
 
-Milestone 4 items still to do: other hardware outputs for a track, saving your own presets for single effects, sidechains into the other built-in effects.
+Milestone 4 items still to do: other hardware outputs for a track, sidechains into the other built-in effects.
 
 Milestone 5 items still to do: AU on macOS, extra plugin outputs on their own mixer tracks, running a plugin in its own process, listing the presets that come with a plugin outside its own window.
 
@@ -128,7 +128,7 @@ Nothing unfinished is shown in the UI.
 | Synth | F8 | Pages for the oscillators, effects, matrix and the rest; modulators and keyboard below. Drag a modulator (ENV, LFO, a macro, VELO, NOTE, MOD W...) onto a knob to connect them; the blue arc is how far it reaches and the dot where it is now. Alt-drag the knob to change the reach of the last one, right-click to remove one or to automate the knob. Click a wave for the whole table, drop audio on it to import, EDIT to draw it. Osc C also plays samples: press SAMPLE and drop a sound there, then drag its lines to set start, end and loop. In an LFO, double-click adds or removes a point. Double-click a macro's name to rename it. Your presets are `.sonsynth` files in "Synth presets" beside Son's settings. |
 | Mixer | F11 | New projects have 15 tracks and nothing is routed to them. The meters run from -60 to +6 dB: blue up to -18, pink up to -6, white up to 0 and red above it (in the Koi theme). The line above a bar is the peak of the last moment. The number on top is the loudest peak so far, red once it went over 0 dB; click it to start again. |
 | Equalizer | | Double-click an equalizer in the mixer's slots, or press OPEN below its curve. Drag a number to move its band, turn the wheel over it for its width, double-click it to make it flat. RESET, here, below the small curve in the mixer and in the slot's right-click menu, makes every band flat. The pink shape is what the track plays. |
-| Effects | | Adding an effect opens its window; later double-click its slot, or press OPEN below the slots. Each has a picture of what it does, a dial for every setting (double-click = back to its default, right-click = automate), PRESETS, BYPASS and RESET. The mixer itself shows only the first six settings. |
+| Effects | | Adding an effect opens its window; later double-click its slot, or press OPEN below the slots. Each has a picture of what it does, a dial for every setting (double-click = back to its default, right-click = automate), PRESETS, BYPASS and RESET. PRESETS, in the equalizer's window too, has the ones that come with Son, then your own, and "Save as...". Yours work in every project. They are `.soneffect` files in "Effect presets" beside Son's settings, in a folder for each effect. The mixer itself shows only the first six settings. |
 | Distortion rack | | Four places for a distortion, a filter, a chorus and a speaker, each at most once. + ADD MODULE fills a place, a click on a module's name swaps it for another, the arrows move it and REMOVE takes it out. The sound goes from left to right. |
 | Plugin window | | The line above the plugin's own editor holds your presets for it: click the name for the list, the arrows step through them, and the disk saves the present settings under a name. They work in every project. They are `.sonplugin` files in "Plugin presets" beside Son's settings, in a folder for each plugin. |
 | Browser | F3 | Click = hear, double-click = add, drag = to the rack, sampler, mixer (effects) or playlist. |
@@ -241,6 +241,7 @@ Son always starts with only the playlist open (and the browser, if it was left o
 77. **The FM, AM and RM warps choose one of the two other oscillators.** The first choice is the one that older sounds used (A and B each other). An oscillator is rendered after the one it listens to; in a circle, one hears the block before.
 78. **`soundsOf (channel)` lists every sound file that a channel names.** Saving, loading, recovery and moved files go through it, so a new kind of sound only has to be added there.
 79. **A plugin preset is the plugin's whole state with its id.** `pluginPresets` refuses the settings of another plugin, because a plugin may do anything with data it does not know. Loading one is an ordinary edit of the project's snapshot (see 20), so undo needs nothing special. The preset's name is saved with the plugin in the project; older builds ignore it, so the file format stays the same.
+80. **An effect preset is the effect as project files describe it,** without its id, bypass, sidechain or plugin. So a setting that is added later is saved by itself, and older presets get its default. `effectPresetFiles::menu` serves the equalizer and all other effects.
 
 ### Planned types
 

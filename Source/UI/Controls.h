@@ -109,6 +109,8 @@ juce::String formatValue (const ParamInfo&, double v);
 
 /** Asks for a line of text; `done` runs only if the user confirms. */
 void askForText (const juce::String& title, const juce::String& initial, std::function<void (juce::String)> done);
+/** The same for saving a preset. Asks once more if there is one of that name already. */
+void askForPresetName (const juce::String& initial, std::function<bool (const juce::String&)> exists, std::function<void (const juce::String&)> save);
 juce::PopupMenu colourMenu (int current, std::function<void (int)> choose);
 
 /** Draggable gap between two panels. */

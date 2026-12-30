@@ -20,6 +20,10 @@ juce::Result load (const juce::File& file, Project& result);
 juce::Result saveChain (const MixerTrack&, const juce::File&);
 juce::Result loadChain (const juce::File&, std::array<EffectSlot, kEffectSlots>& result);
 
+/** One built-in effect's settings and mix on their own. Loading leaves the rest of `result` as it is, and refuses another kind of effect. */
+juce::Result saveEffect (const EffectSlot&, const juce::File&);
+juce::Result loadEffect (const juce::File&, EffectSlot& result);
+
 /** A synth's sound on its own. */
 juce::Result saveSynth (const SynthParams&, const juce::File&);
 juce::Result loadSynth (const juce::File&, SynthParams& result);

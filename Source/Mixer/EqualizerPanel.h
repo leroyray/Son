@@ -85,6 +85,6 @@ private:
     std::array<Level*, 8> levels {};                                        // the last is the main level
     std::array<Knob*, 7> frequencies {}, widths {};
     std::array<LineSlider*, 3> lines {};
-    CharButton bypass, reset;
+    CharButton presets, bypass, reset;
 };
 } // namespace son

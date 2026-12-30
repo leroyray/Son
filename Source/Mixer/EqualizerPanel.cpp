@@ -1,4 +1,5 @@
 #include "EqualizerPanel.h"
+#include "EffectPresets.h"
 #include "Effects.h"
 
 namespace son
@@ -313,6 +314,10 @@ private:
 
 EqualizerPanel::EqualizerPanel (Session& s)
     : Panel ("Equalizer", Icon::mixer), session (s), curve (s, true),
+      presets ("PRESETS", "Choose or save a preset", [this]
+      {
+          if (effect() != nullptr) effectPresetFiles::menu (session, trackId, slotId, presets).showMenuAsync (juce::PopupMenu::Options().withTargetComponent (presets));
+      }),
       bypass ("BYPASS", "Bypass the equalizer", [this] { session.store.edit ("Bypass effect", [this] (Project& p) { if (auto* x = findEffect (p, trackId, slotId)) x->bypass = ! x->bypass; }); }),
       reset ("RESET", "Make every band flat", [this] { resetEqualizer (session, trackId, slotId); })
 {
@@ -358,7 +363,7 @@ EqualizerPanel::EqualizerPanel (Session& s)
         lines[static_cast<std::size_t> (n++)] = made.get();
         add (std::move (made), k < 0 ? "Effect mix" : "Equalizer " + label.toLowerCase(), k);
     }
-    for (auto* b : { &bypass, &reset }) { b->edged = true; addAndMakeVisible (b); }
+    for (auto* b : { &presets, &bypass, &reset }) { b->edged = true; addAndMakeVisible (b); }
     curve.onChoose = [this] { repaint(); };
     addAndMakeVisible (curve);
     session.addListener (this);
@@ -399,7 +404,7 @@ void EqualizerPanel::projectChanged()
     const auto* t = session.project().findMixerTrack (trackId);
     setPanelTitle (t != nullptr && s != nullptr ? "Equalizer - " + juce::String::fromUTF8 (t->name.c_str()) : juce::String ("Equalizer"));
     for (auto& [c, index] : controls) { c->setVisible (s != nullptr); c->refresh(); }
-    for (auto* c : std::initializer_list<juce::Component*> { &curve, &bypass, &reset }) c->setVisible (s != nullptr);
+    for (auto* c : std::initializer_list<juce::Component*> { &curve, &presets, &bypass, &reset }) c->setVisible (s != nullptr);
     if (s != nullptr) bypass.setToggleState (s->bypass, juce::dontSendNotification);
     repaint();
 }
@@ -411,6 +416,7 @@ void EqualizerPanel::resized()
     auto bar = titleArea();
     reset.setBounds (bar.removeFromRight (reset.idealWidth()));
     bypass.setBounds (bar.removeFromRight (bypass.idealWidth()).translated (-4, 0));
+    presets.setBounds (bar.removeFromRight (presets.idealWidth()).translated (-8, 0));
     auto r = content();
     auto right = side();
     r.removeFromRight (right.getWidth() + 12);

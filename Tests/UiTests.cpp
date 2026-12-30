@@ -1,3 +1,4 @@
+#include "Mixer/EffectPresets.h"
 #include "App.h"
 #include "Mixer/MixerOps.h"
 #include "Playlist/ClipOps.h"
@@ -419,6 +420,81 @@ TEST_CASE ("ui: mixing with strips, slots, the curve and routing")
     CHECK (findTitled (app.main->rack, "Mixer track") != nullptr);
 }
 
+TEST_CASE ("ui: every built-in effect keeps presets of the user's own")
+{
+    App app;
+    auto& s = *app.session;
+    const auto track = s.project().mixer[1]->id;
+    const auto slot = [&]() -> const EffectSlot& { return s.project().mixer[1]->slots[0]; };
+    const auto items = [&] (juce::Component& button)
+    {
+        std::vector<juce::PopupMenu::Item> found;
+        const auto menu = effectPresetFiles::menu (s, track, slot().id, button);
+        for (juce::PopupMenu::MenuItemIterator i (menu); i.next();) found.push_back (i.getItem());
+        return found;
+    };
+    const auto choose = [&] (juce::Component& button, const juce::String& text)
+    {
+        for (auto& i : items (button)) if (i.text == text) { REQUIRE (i.action); i.action(); return; }
+        FAIL ("not in the menu: " << text);
+    };
+    juce::File compressor;
+    for (int type = 1; type < kNumEffectTypes; ++type)
+    {
+        const auto kind = static_cast<EffectType> (type);
+        const auto& info = effectInfo (kind);
+        INFO (info.name);
+        s.store.edit ("Effect", [&] (Project& p) { setEffect (p, track, 0, kind); });
+        app.main->mixer.onOpenEffect (track, slot().id);
+        juce::Component& window = kind == EffectType::equalizer ? static_cast<juce::Component&> (app.main->equalizer) : app.main->effect;
+        auto* button = findTitled (window, "Choose or save a preset");
+        REQUIRE (button != nullptr);
+        CHECK (button->isShowing() == window.isShowing());
+        CHECK (window.getLocalBounds().contains (button->getBounds()));
+        CHECK (effectPresetFiles::list (s, kind).isEmpty());
+
+        s.store.edit ("Turn", [&] (Project& p)
+        {
+            auto& x = p.editMixerTrack (track)->slots[0];
+            for (std::size_t i = 0; i < info.params.size(); ++i) x.values[i] = info.params[i].unit == Unit::choice ? info.params[i].high : 0.25f * info.params[i].low + 0.75f * info.params[i].high;
+            x.mix = 0.375f;
+        });
+        const auto mine = slot();
+        REQUIRE (effectPresetFiles::save (s, track, slot().id, "Mine").wasOk());
+        choose (*button, "Default");
+        CHECK (slot().values == defaultValues (kind));
+        for (auto& p : effectPresets (kind)) choose (*button, p.name);
+        s.store.edit ("Bypass", [&] (Project& p) { p.editMixerTrack (track)->slots[0].bypass = true; });
+        const auto before = slot();
+        choose (*button, "Mine");
+        CHECK (slot().values == mine.values);
+        CHECK (slot().mix == mine.mix);
+        CHECK (slot().id == before.id);
+        CHECK (slot().bypass);                                                 // not part of a preset
+        s.store.undo();
+        CHECK (slot() == before);
+        if (kind == EffectType::equalizer) app.snapshot ("equalizer-presets");
+
+        const auto file = effectPresetFiles::list (s, kind)[0];
+        if (kind == EffectType::compressor) compressor = file;
+        else if (compressor != juce::File()) CHECK (effectPresetFiles::load (s, track, slot().id, compressor).failed());   // another effect's
+        CHECK (slot() == before);
+    }
+    const auto id = slot().id;
+    const auto before = slot();
+    REQUIRE (effectPresetFiles::save (s, track, id, "Mine").wasOk());          // replaces the first
+    CHECK (effectPresetFiles::list (s, slot().type).size() == 1);
+    CHECK (effectPresetFiles::save (s, track, id, "///").failed());
+    CHECK (effectPresetFiles::save (s, track, 999999, "Nobody").failed());
+    const auto broken = app.dir.getChildFile ("Broken.soneffect");
+    for (const char* text : { "", "{}", "not json", "{\"format\": \"son-effect\", \"schemaVersion\": 9999, \"effect\": {}}" })
+    {
+        REQUIRE (broken.replaceWithText (text));
+        CHECK (effectPresetFiles::load (s, track, id, broken).failed());
+    }
+    CHECK (slot() == before);
+}
+
 TEST_CASE ("ui: every effect has a window that shows and changes its settings")
 {
     App app;
@@ -438,7 +514,7 @@ TEST_CASE ("ui: every effect has a window that shows and changes its settings")
         REQUIRE (window.isVisible());
         const auto check = [&]
         {
-            auto* first = findTitled (window, "Choose a starting point");
+            auto* first = findTitled (window, "Choose or save a preset");
             REQUIRE (first != nullptr);
             CHECK (34 + window.getTitle().length() * kCellW <= first->getX());      // the title ends before the buttons
             // Every setting has a control, inside the window, with none on top of another.
