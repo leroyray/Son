@@ -17,6 +17,9 @@ set BUILT=%ROOT%\build-Release\Source\Son_artefacts\Release
 copy /y "%BUILT%\Son.exe" "%STAGE%" >nul || exit /b 1
 copy /y "%BUILT%\SonPluginScan.exe" "%STAGE%" >nul || exit /b 1
 
+copy /y "%ROOT%\LICENSE" "%STAGE%\Licenses\Son (AGPLv3).txt" >nul || exit /b 1
+(echo Son %VERSION%, Copyright ^(C^) 2026 leroyray& echo.& echo Free software under the GNU Affero General Public License, version 3, without any warranty.& echo See "Licenses\Son (AGPLv3).txt". The source is at https://github.com/leroyray/Son) > "%STAGE%\README.txt"
+
 rem The texts that the licences of Son's parts ask to be passed on. external\ or CMake's own downloads have them.
 call :licence JUCE juce LICENSE.md "JUCE.md" || exit /b 1
 call :licence JUCE juce modules\juce_audio_processors_headless\format_types\VST3_SDK\LICENSE.txt "VST3 SDK.txt" || exit /b 1

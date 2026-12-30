@@ -253,6 +253,8 @@ Son always starts with only the playlist open (and the browser, if it was left o
 
 ## Dependencies and licenses
 
+Son: Copyright (C) 2026 leroyray. It is free software under the GNU Affero General Public License, version 3; the text is in `LICENSE`. It comes without any warranty. The source is at https://github.com/leroyray/Son. Whoever passes Son on, changed or not, has to offer its source under the same license. The parts below keep their own licenses.
+
 | Dependency | Version | License | What it means if you distribute Son |
 |---|---|---|---|
 | JUCE | 8.0.18-security, `e929d107` | AGPLv3 **or** commercial JUCE 8 license | Publish Son's source under AGPLv3, or hold a JUCE license. Check JUCE's current terms and tiers. |
